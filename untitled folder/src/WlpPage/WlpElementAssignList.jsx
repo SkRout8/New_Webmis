@@ -22,7 +22,7 @@ function WlpElementAssignList() {
   const fetchAssignedData = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/wlp/fetchAllDataRelatedtoAssignElements",
+        "https://api.websave.in/api/wlp/fetchAllDataRelatedtoAssignElements",
         {},
         { headers: { Authorization: `Bearer ${tkn}` } }
       );
@@ -40,7 +40,7 @@ function WlpElementAssignList() {
   const fetchElementsAndDealers = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/wlp/fetchAssignElement",
+        "https://api.websave.in/api/wlp/fetchAssignElement",
         {},
         { headers: { Authorization: `Bearer ${tkn}` } }
       );
@@ -66,7 +66,7 @@ function WlpElementAssignList() {
 
     try {
       await axios.post(
-        "http://54.159.41.228:4000/api/wlp/AssignElements",
+        "https://api.websave.in/api/wlp/AssignElements",
         { manufacturId: selectedDealers, elementNameId: selectedElements },
         { headers: { Authorization: `Bearer ${tkn}` } }
       );

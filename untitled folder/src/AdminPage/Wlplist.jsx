@@ -22,7 +22,7 @@ function Wlplist() {
   const fetchWlps = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/admin/getAllWlp",
+        "https://api.websave.in/api/admin/getAllWlp",
         {},
         { headers: { Authorization: `Bearer ${tkn}` } }
       );
@@ -53,7 +53,7 @@ function Wlplist() {
       if (result.isConfirmed) {
         try {
           const response = await axios.post(
-            "http://54.159.41.228:4000/api/admin/deleteWlp",
+            "https://api.websave.in/api/admin/deleteWlp",
             { wlpId: id },
             {
               headers: {
@@ -86,7 +86,7 @@ function Wlplist() {
     setLoadingEdit(true);
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/admin/getWlpById",
+        "https://api.websave.in/api/admin/getWlpById",
         { wlpId: id },
         { headers: { Authorization: `Bearer ${tkn}` } }
       );
@@ -109,7 +109,7 @@ function Wlplist() {
   const handleSave = async () => {
   try {
     const response = await axios.post(
-      "http://54.159.41.228:4000/api/admin/editWlp",
+      "https://api.websave.in/api/admin/editWlp",
       { ...editData, wlpId: editData._id }, // or id: selectedWlpId
       { headers: { Authorization: `Bearer ${tkn}` } }
     );

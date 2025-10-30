@@ -661,7 +661,7 @@ function DeviceMapreport() {
             if (!token) throw new Error("Authentication token not found.");
 
             const response = await axios.post(
-                "http://54.159.41.228:4000/api/manufactur/viewAMapDeviceInManufactur",
+                "https://api.websave.in/api/manufactur/viewAMapDeviceInManufactur",
                 { deviceNo: deviceNoToFetch }, 
                 {
                     headers: {
@@ -748,7 +748,7 @@ function DeviceMapreport() {
             }
     
             const response = await axios.post(
-              "http://54.159.41.228:4000/api/manufactur/fetchAllMapDevice",
+              "https://api.websave.in/api/manufactur/fetchAllMapDevice",
               {},
               {
                 headers: {

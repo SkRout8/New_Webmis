@@ -105,7 +105,7 @@ export default function CreateWlpForm() {
             if (formData.logo) data.append("logo", formData.logo);
 
             await axios.post(
-                "http://54.159.41.228:4000/api/admin/createWlp",
+                "https://api.websave.in/api/admin/createWlp",
                 data,
                 {
                     headers: {

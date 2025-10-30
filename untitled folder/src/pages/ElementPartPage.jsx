@@ -13,7 +13,7 @@ function ElementPartPage() {
   const fetchData = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/fetchAllDeviceData",
+        "https://api.websave.in/api/superadmin/fetchAllDeviceData",
         {},
         {
           headers: {
@@ -41,7 +41,7 @@ function ElementPartPage() {
   const handleDelete = async (id) => {
     try {
       await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/deleteElement",
+        "https://api.websave.in/api/superadmin/deleteElement",
         { id },
         {
           headers: {

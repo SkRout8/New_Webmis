@@ -61,7 +61,7 @@ function DealerOem() {
   const fetchDistributors = async () => {
     try {
       const res = await axios.post(
-        "http://54.159.41.228:4000/api/manufactur/fetchOems",
+        "https://api.websave.in/api/manufactur/fetchOems",
         {},
         { headers: { Authorization: `Bearer ${tkn}` } }
       );
@@ -75,7 +75,7 @@ function DealerOem() {
   const fetchDealers = async () => {
     try {
       const res = await axios.post(
-        "http://54.159.41.228:4000/api/manufactur/fetchDelerUnderOems",
+        "https://api.websave.in/api/manufactur/fetchDelerUnderOems",
         {},
         { headers: { Authorization: `Bearer ${tkn}` } }
       );
@@ -144,7 +144,7 @@ function DealerOem() {
     e.preventDefault();
     try {
       await axios.post(
-        "http://54.159.41.228:4000/api/manufactur/createDelerUnderOems",
+        "https://api.websave.in/api/manufactur/createDelerUnderOems",
         newDealer,
         { headers: { Authorization: `Bearer ${tkn}` } }
       );
@@ -194,7 +194,7 @@ function DealerOem() {
         console.log("Deleting dealer:", id);
 
         await axios.post(
-          "http://54.159.41.228:4000/api/manufactur/deleteDelerUnderOems",
+          "https://api.websave.in/api/manufactur/deleteDelerUnderOems",
           { oemsId: id }, // ✅ try dealerId
           { headers: { Authorization: `Bearer ${tkn}` } }
         );
@@ -224,7 +224,7 @@ const fetchDealerById = async (id) => {
   try {
     setLoadingEdit(true);
     const res = await axios.post(
-      "http://54.159.41.228:4000/api/manufactur/getDelerUnderOemsById",
+      "https://api.websave.in/api/manufactur/getDelerUnderOemsById",
       { oemsId: id },
       { headers: { Authorization: `Bearer ${tkn}` } }
     );
@@ -260,7 +260,7 @@ const fetchDealerById = async (id) => {
   e.preventDefault();
   try {
     await axios.post(
-      "http://54.159.41.228:4000/api/manufactur/editDelerOem",
+      "https://api.websave.in/api/manufactur/editDelerOem",
       {
         ...editData,
         oemsId: editData.oemsId, // ✅ Pass oemsId explicitly

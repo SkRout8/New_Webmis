@@ -151,7 +151,7 @@ function Distributors() {
   const fetchDistributors = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/manufactur/fetchDistributor",
+        "https://api.websave.in/api/manufactur/fetchDistributor",
         {},
         { headers: { Authorization: `Bearer ${tkn}` } } // Fixed template literal
       );
@@ -283,7 +283,7 @@ function Distributors() {
       if (result.isConfirmed) {
         try {
           const response = await axios.post(
-            "http://54.159.41.228:4000/api/manufactur/deleteDistributor",
+            "https://api.websave.in/api/manufactur/deleteDistributor",
             { id: id },
             { headers: { Authorization: `Bearer ${tkn}` } } // Fixed template literal
           );
@@ -308,7 +308,7 @@ function Distributors() {
     setLoadingEdit(true);
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/manufactur/fetchDistributorById",
+        "https://api.websave.in/api/manufactur/fetchDistributorById",
         { distributorId: id },
         { headers: { Authorization: `Bearer ${tkn}` } }
       );
@@ -344,7 +344,7 @@ function Distributors() {
     e.preventDefault();
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/manufactur/editDistributor",
+        "https://api.websave.in/api/manufactur/editDistributor",
         { ...editData, distributorId: editData._id },
         { headers: { Authorization: `Bearer ${tkn}` } }
       );
@@ -380,7 +380,7 @@ function Distributors() {
       });
 
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/manufactur/createDistributor",
+        "https://api.websave.in/api/manufactur/createDistributor",
         formData,
         {
           headers: {

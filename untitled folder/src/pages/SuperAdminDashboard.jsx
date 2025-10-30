@@ -13,7 +13,7 @@ const SuperAdminDashboard = () => {
   const fetchData = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/fetchAllAdmins_Elements_wlp",
+        "https://api.websave.in/api/superadmin/fetchAllAdmins_Elements_wlp",
         {},
         {
           headers: {

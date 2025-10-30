@@ -22,7 +22,7 @@ function ManufactureList() {
     const fetchManufacturers = async () => {
         try {
             const response = await axios.post(
-                "http://54.159.41.228:4000/api/wlp/fetchManuFactur",
+                "https://api.websave.in/api/wlp/fetchManuFactur",
                 {},
                 { headers: { Authorization: `Bearer ${tkn}` } }
             );
@@ -52,7 +52,7 @@ function ManufactureList() {
             if (result.isConfirmed) {
                 try {
                     const response = await axios.post(
-                        "http://54.159.41.228:4000/api/wlp/deleteManuFactur",
+                        "https://api.websave.in/api/wlp/deleteManuFactur",
                         { manufacturId: id },
                         {
                             headers: {
@@ -87,7 +87,7 @@ function ManufactureList() {
         setLoadingEdit(true);
         try {
             const response = await axios.post(
-                "http://54.159.41.228:4000/api/wlp/findManuFacturById",
+                "https://api.websave.in/api/wlp/findManuFacturById",
                 { manufacturId: id },
                 { headers: { Authorization: `Bearer ${tkn}` } }
             );
@@ -122,7 +122,7 @@ function ManufactureList() {
         e.preventDefault();
         try {
             const response = await axios.post(
-                "http://54.159.41.228:4000/api/wlp/editManuFactur",  // ✅ updated endpoint
+                "https://api.websave.in/api/wlp/editManuFactur",  // ✅ updated endpoint
                 { ...editData, manufacturId: editData._id },              // use correct key
                 { headers: { Authorization: `Bearer ${tkn}` } }
             );

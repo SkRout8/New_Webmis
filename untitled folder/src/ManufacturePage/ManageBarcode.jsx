@@ -78,7 +78,7 @@ function ManageBarcode() {
   const fetchMetaData = async () => {
     try {
       const res = await axios.post(
-        "http://54.159.41.228:4000/api/manufactur/fetchAllAssignElementDataRelatedToCreateBarCode",
+        "https://api.websave.in/api/manufactur/fetchAllAssignElementDataRelatedToCreateBarCode",
         {},
         { headers: { Authorization: `Bearer ${tkn}` } }
       );
@@ -94,7 +94,7 @@ function ManageBarcode() {
     setLoading(true);
     try {
       const res = await axios.post(
-        "http://54.159.41.228:4000/api/manufactur/fetchAllBarCode",
+        "https://api.websave.in/api/manufactur/fetchAllBarCode",
         {},
         { headers: { Authorization: `Bearer ${tkn}` } }
       );
@@ -230,7 +230,7 @@ function ManageBarcode() {
 
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/manufactur/createBarCode",
+        "https://api.websave.in/api/manufactur/createBarCode",
         formData,
         { headers: { Authorization: `Bearer ${tkn}` } }
       );

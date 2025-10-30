@@ -44,7 +44,7 @@ function AdminList() {
   const fetchAdmins = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/getAllAdmins",
+        "https://api.websave.in/api/superadmin/getAllAdmins",
         {},
         { headers: { Authorization: `Bearer ${tkn}` } }
       );
@@ -97,7 +97,7 @@ function AdminList() {
     setLoading(true);
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/editAdmin",
+        "https://api.websave.in/api/superadmin/editAdmin",
         { adminId: id, ...formData },
         { headers: { Authorization: `Bearer ${tkn}` } }
       );
@@ -123,7 +123,7 @@ function AdminList() {
   const handleEdit = async (id) => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/getAdminById",
+        "https://api.websave.in/api/superadmin/getAdminById",
         { adminId: id },
         {
           headers: {
@@ -154,7 +154,7 @@ function AdminList() {
       if (result.isConfirmed) {
         try {
           const response = await axios.post(
-            "http://54.159.41.228:4000/api/superadmin/deleteAdmin",
+            "https://api.websave.in/api/superadmin/deleteAdmin",
             { adminId: id },
             {
               headers: {

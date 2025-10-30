@@ -7,13 +7,13 @@ import { UserAppContext } from "../contexts/UserAppProvider";
 
 // --- API Endpoints ---
 const SUBSCRIPTION_CREATE_API =
-  "http://54.159.41.228:4000/api/manufactur/createNewSubscription";
+  "https://api.websave.in/api/manufactur/createNewSubscription";
 const FETCH_SUBSCRIPTIONS_API =
-  "http://54.159.41.228:4000/api/manufactur/fetchAllSubscriptionPlans";
+  "https://api.websave.in/api/manufactur/fetchAllSubscriptionPlans";
 const FIND_SUBSCRIPTION_BY_ID_API =
-  "http://54.159.41.228:4000/api/manufactur/findSubScriptionById";
+  "https://api.websave.in/api/manufactur/findSubScriptionById";
 const EDIT_SUBSCRIPTION_API =
-  "http://54.159.41.228:4000/api/manufactur/editSubscriptionById";
+  "https://api.websave.in/api/manufactur/editSubscriptionById";
 
 // --- Constants ---
 const BILLING_CYCLE_DAYS = [

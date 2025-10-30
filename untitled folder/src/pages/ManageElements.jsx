@@ -112,7 +112,7 @@ const ManageElements = () => {
     try {
       setAddButtonLoading(true);
       await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/addElementCheckBox",
+        "https://api.websave.in/api/superadmin/addElementCheckBox",
         { checkBoxoxName },
         {
           headers: {
@@ -145,7 +145,7 @@ const ManageElements = () => {
     try {
       setLoading(true);
       await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/createBrand",
+        "https://api.websave.in/api/superadmin/createBrand",
         { brandName },
         {
           headers: {
@@ -175,7 +175,7 @@ const ManageElements = () => {
     try {
       setLoading(true);
       await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/createElementCategory",
+        "https://api.websave.in/api/superadmin/createElementCategory",
         { brandName: selectedBrand, elementCategoryName },
         {
           headers: {
@@ -202,7 +202,7 @@ const ManageElements = () => {
   const fetchBrands = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/fetchAllBrands",
+        "https://api.websave.in/api/superadmin/fetchAllBrands",
         {},
         {
           headers: {
@@ -225,7 +225,7 @@ const ManageElements = () => {
   const fetchcategory = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/fetchAllCategory",
+        "https://api.websave.in/api/superadmin/fetchAllCategory",
         {},
         {
           headers: {
@@ -255,7 +255,7 @@ const ManageElements = () => {
     try {
       setLoading(true);
       await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/createElement",
+        "https://api.websave.in/api/superadmin/createElement",
         { elementCategoryName, elementName, is_Vltd },
         {
           headers: {
@@ -297,7 +297,7 @@ const ManageElements = () => {
   const fetchCostumize = async () => {
     try {
       const responsedata = await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/fetchAllElementCheckBox",
+        "https://api.websave.in/api/superadmin/fetchAllElementCheckBox",
         {},
         {
           headers: {
@@ -328,7 +328,7 @@ const ManageElements = () => {
   const fetchData = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/fetchAllElement",
+        "https://api.websave.in/api/superadmin/fetchAllElement",
         {},
         {
           headers: {
@@ -357,7 +357,7 @@ const ManageElements = () => {
     setLoading(true);
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/addElementType",
+        "https://api.websave.in/api/superadmin/addElementType",
         {
           elementName: elementCategoryName,
           sim: simValue,
@@ -393,7 +393,7 @@ const ManageElements = () => {
     setLoading(true);
     try {
       await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/addDeviceModel",
+        "https://api.websave.in/api/superadmin/addDeviceModel",
         {
           elementName: selectedElement,
           elementType: selectedType,
@@ -424,7 +424,7 @@ const ManageElements = () => {
   const fetchmodelData = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/fetchAllElementType",
+        "https://api.websave.in/api/superadmin/fetchAllElementType",
         {},
         {
           headers: {
@@ -459,7 +459,7 @@ const ManageElements = () => {
     try {
       setLoading(true);
       await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/addDevicePart",
+        "https://api.websave.in/api/superadmin/addDevicePart",
         {
           elementName: selectedElementForPart,
           elementType: selectedTypeForPart,
@@ -492,7 +492,7 @@ const ManageElements = () => {
   const fetchpartData = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/fetchModelElementData",
+        "https://api.websave.in/api/superadmin/fetchModelElementData",
         {},
         {
           headers: {
@@ -532,7 +532,7 @@ const ManageElements = () => {
   const fetchTacData = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/fetchAllDeviceData",
+        "https://api.websave.in/api/superadmin/fetchAllDeviceData",
         {},
         {
           headers: {
@@ -568,7 +568,7 @@ const ManageElements = () => {
     try {
       setLoading(true);
       await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/addTacNumber",
+        "https://api.websave.in/api/superadmin/addTacNumber",
         {
           elementName: selectedElementForTAC,
           elementType: selectedTypeForTAC,
@@ -600,7 +600,7 @@ const ManageElements = () => {
   const fetchcopData = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/fetchAllTacNo",
+        "https://api.websave.in/api/superadmin/fetchAllTacNo",
         {},
         {
           headers: {
@@ -659,7 +659,7 @@ const ManageElements = () => {
     try {
       setLoading(true);
       await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/addCopNumber",
+        "https://api.websave.in/api/superadmin/addCopNumber",
         {
           elementName: selectedElementForCOP,
           elementType: selectedTypeForCOP,

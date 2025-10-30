@@ -98,7 +98,7 @@ const UserAppProvider = ({ children }) => {
     return storedUser ? JSON.parse(storedUser) : null;
   });
 
-  const apiUrl =  "http://54.159.41.228:4000/api";
+  const apiUrl =  "https://api.websave.in/api";
 
   // Fetch user profile
   const fetchUserProfile = async (authToken) => {

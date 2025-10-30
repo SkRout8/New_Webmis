@@ -4,11 +4,11 @@ import ManufactureNavbar from './ManufactureNavbar';
 import DeviceMapreport from './DeviceMapreport';
 
 // --- Configuration ---
-const DISTRIBUTOR_API = 'http://54.159.41.228:4000/api/manufactur/fetchDistributorOnBasisOfState';
-const DEALER_API = 'http://54.159.41.228:4000/api/manufactur/fetchdelerOnBasisOfDistributor';
-const DEVICE_NO_API = 'http://54.159.41.228:4000/api/manufactur/fetchDeviceNoOnBasisOfDeler';
-const SUBMIT_API = 'http://54.159.41.228:4000/api/manufactur/manuFacturMAPaDevice';
-const PACKAGE_API = 'http://54.159.41.228:4000/api/manufactur/fetchSubScriptionPackages';
+const DISTRIBUTOR_API = 'https://api.websave.in/api/manufactur/fetchDistributorOnBasisOfState';
+const DEALER_API = 'https://api.websave.in/api/manufactur/fetchdelerOnBasisOfDistributor';
+const DEVICE_NO_API = 'https://api.websave.in/api/manufactur/fetchDeviceNoOnBasisOfDeler';
+const SUBMIT_API = 'https://api.websave.in/api/manufactur/manuFacturMAPaDevice';
+const PACKAGE_API = 'https://api.websave.in/api/manufactur/fetchSubScriptionPackages';
 
 const COUNTRIES = [
   { code: 'IN', name: 'India' },

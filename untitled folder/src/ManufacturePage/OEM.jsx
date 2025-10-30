@@ -57,7 +57,7 @@ function OEM() {
     const fetchOEMs = async () => {
         try {
             const response = await axios.post(
-                "http://54.159.41.228:4000/api/manufactur/fetchOems",
+                "https://api.websave.in/api/manufactur/fetchOems",
                 {},
                 { headers: { Authorization: `Bearer ${tkn}` } }
             );
@@ -87,7 +87,7 @@ function OEM() {
             if (result.isConfirmed) {
                 try {
                     const response = await axios.post(
-                        "http://54.159.41.228:4000/api/manufactur/deleteOems",
+                        "https://api.websave.in/api/manufactur/deleteOems",
                         { oemsId: id },   // 🔴 Here is likely the problem
                         { headers: { Authorization: `Bearer ${tkn}` } }
                     );
@@ -116,7 +116,7 @@ function OEM() {
         setLoadingEdit(true);
         try {
             const response = await axios.post(
-                "http://54.159.41.228:4000/api/manufactur/getOemsById",
+                "https://api.websave.in/api/manufactur/getOemsById",
                 { oemsId: id },
                 { headers: { Authorization: `Bearer ${tkn}` } }
             );
@@ -139,7 +139,7 @@ function OEM() {
         e.preventDefault();
         try {
             const response = await axios.post(
-                "http://54.159.41.228:4000/api/manufactur/editOemsById",
+                "https://api.websave.in/api/manufactur/editOemsById",
                 { ...editData, oemsId: editData._id },
                 { headers: { Authorization: `Bearer ${tkn}` } }
             );
@@ -162,7 +162,7 @@ function OEM() {
         e.preventDefault();
         try {
             const response = await axios.post(
-                "http://54.159.41.228:4000/api/manufactur/createOem",
+                "https://api.websave.in/api/manufactur/createOem",
                 createData,
                 { headers: { Authorization: `Bearer ${tkn}` } }
             );

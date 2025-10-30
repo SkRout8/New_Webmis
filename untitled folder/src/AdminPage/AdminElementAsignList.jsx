@@ -22,7 +22,7 @@ function AdminElementAsignList() {
   const fetchAssignedData = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/admin/fetchAllDaterelatedToassignAdminElement",
+        "https://api.websave.in/api/admin/fetchAllDaterelatedToassignAdminElement",
         {},
         { headers: { Authorization: `Bearer ${tkn}` } }
       );
@@ -42,7 +42,7 @@ function AdminElementAsignList() {
   const fetchElementsAndWlps = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/admin/fetchAllAvailableElementsAndWlps",
+        "https://api.websave.in/api/admin/fetchAllAvailableElementsAndWlps",
         {},
         { headers: { Authorization: `Bearer ${tkn}` } }
       );
@@ -66,7 +66,7 @@ function AdminElementAsignList() {
 
     try {
       await axios.post(
-        "http://54.159.41.228:4000/api/admin/adminAssignElement",
+        "https://api.websave.in/api/admin/adminAssignElement",
         { wlpId: selectedWlps, elementNameId: selectedElements },
         { headers: { Authorization: `Bearer ${tkn}` } }
       );
@@ -105,7 +105,7 @@ function AdminElementAsignList() {
   const fetchWlpAssignElementList = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/admin/fetchWlpAssignElementList",
+        "https://api.websave.in/api/admin/fetchWlpAssignElementList",
         {},
         { headers: { Authorization: `Bearer ${tkn}` } }
       );

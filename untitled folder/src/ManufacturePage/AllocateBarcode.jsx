@@ -13,14 +13,14 @@ const UserAppContext = React.createContext({
 
 
 // --- API Endpoints (Updated) ---
-const ELEMENT_DATA_API = "http://54.159.41.228:4000/api/manufactur/fetchElementData";
-const AVAILABLE_BARCODES_API = "http://54.159.41.228:4000/api/manufactur/fetchAllBarCode";
-const DISTRIBUTOR_API = "http://54.159.41.228:4000/api/manufactur/findDistributorUnderManufactur";
-const OEM_API = "http://54.159.41.228:4000/api/manufactur/findOemUnderManufactur";
-const DEALER_UNDER_DISTRIBUTOR_API = "http://54.159.41.228:4000/api/manufactur/findDelerUnderDistributor";
-const DEALER_UNDER_OEM_API = "http://54.159.41.228:4000/api/manufactur/findDelerUnderOem";
-const ALLOCATE_API = "http://54.159.41.228:4000/api/manufactur/AllocateBarCode";
-const ALLOCATED_DATA_API = "http://54.159.41.228:4000/api/manufactur/fetchAllAllocatedBarcode";
+const ELEMENT_DATA_API = "https://api.websave.in/api/manufactur/fetchElementData";
+const AVAILABLE_BARCODES_API = "https://api.websave.in/api/manufactur/fetchAllBarCode";
+const DISTRIBUTOR_API = "https://api.websave.in/api/manufactur/findDistributorUnderManufactur";
+const OEM_API = "https://api.websave.in/api/manufactur/findOemUnderManufactur";
+const DEALER_UNDER_DISTRIBUTOR_API = "https://api.websave.in/api/manufactur/findDelerUnderDistributor";
+const DEALER_UNDER_OEM_API = "https://api.websave.in/api/manufactur/findDelerUnderOem";
+const ALLOCATE_API = "https://api.websave.in/api/manufactur/AllocateBarCode";
+const ALLOCATED_DATA_API = "https://api.websave.in/api/manufactur/fetchAllAllocatedBarcode";
 
 
 // --- Utility: Date Formatter ---

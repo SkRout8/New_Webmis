@@ -19,9 +19,9 @@ const ManufactureNavbar = () => (
 );
 
 // --- API Endpoints ---
-const DISTRIBUTOR_API = "http://54.159.41.228:4000/api/manufactur/findDistributorUnderManufactur";
-const ROLLBACK_API = "http://54.159.41.228:4000/api/manufactur/rollBackAllocatedBarCode";
-const ELEMENT_API = "http://54.159.41.228:4000/api/manufactur/fetchElementData"; // New API for elements
+const DISTRIBUTOR_API = "https://api.websave.in/api/manufactur/findDistributorUnderManufactur";
+const ROLLBACK_API = "https://api.websave.in/api/manufactur/rollBackAllocatedBarCode";
+const ELEMENT_API = "https://api.websave.in/api/manufactur/fetchElementData"; // New API for elements
 
 // --- Mock/Static Options ---
 const MOCK_OPTIONS = {

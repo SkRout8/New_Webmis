@@ -21,7 +21,7 @@ function SuperAdminAssignElement() {
     const fetchData = async () => {
         try {
             const response = await axios.post(
-                "http://54.159.41.228:4000/api/superadmin/fetchAllAdmins",
+                "https://api.websave.in/api/superadmin/fetchAllAdmins",
                 {},
                 {
                     headers: {
@@ -44,7 +44,7 @@ function SuperAdminAssignElement() {
     const fetchCopData = async () => {
         try {
             const response = await axios.post(
-                "http://54.159.41.228:4000/api/superadmin/fetchAllCopNo",
+                "https://api.websave.in/api/superadmin/fetchAllCopNo",
                 {},
                 {
                     headers: {
@@ -65,7 +65,7 @@ function SuperAdminAssignElement() {
     const fetchAssignedElements = async () => {
         try {
             const response = await axios.post(
-                "http://54.159.41.228:4000/api/superadmin/fetchSuperAdminAssignElement",
+                "https://api.websave.in/api/superadmin/fetchSuperAdminAssignElement",
                 {},
                 {
                     headers: {
@@ -112,7 +112,7 @@ function SuperAdminAssignElement() {
 
         try {
             await axios.post(
-                "http://54.159.41.228:4000/api/superadmin/assignElement",
+                "https://api.websave.in/api/superadmin/assignElement",
                 { elementNameId: selectedElements, adminId: selectedAdmin },
                 { headers: { Authorization: `Bearer ${tkn}` } }
             );

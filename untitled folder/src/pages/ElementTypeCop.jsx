@@ -13,7 +13,7 @@ function ElementTypeCop() {
   const fetchData = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/fetchAllCopNo",
+        "https://api.websave.in/api/superadmin/fetchAllCopNo",
         {},
         {
           headers: {
@@ -40,7 +40,7 @@ function ElementTypeCop() {
   const handleDelete = async (id) => {
     try {
       await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/deleteElement",
+        "https://api.websave.in/api/superadmin/deleteElement",
         { id },
         {
           headers: {

@@ -58,7 +58,7 @@ function CreateAdmin() {
       });
 
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/superadmin/createAdmin",
+        "https://api.websave.in/api/superadmin/createAdmin",
         payload,
         {
           headers: {

@@ -14,7 +14,7 @@ function AdminElementList() {
   const fetchElements = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/admin/fetchAdminElementsList",
+        "https://api.websave.in/api/admin/fetchAdminElementsList",
         {},
         {
           headers: {

@@ -29,7 +29,7 @@ function CreateManufacture() {
     const fetchWlpNames = async () => {
       try {
         const res = await axios.post(
-          "http://54.159.41.228:4000/api/wlp/fetchWlpName",
+          "https://api.websave.in/api/wlp/fetchWlpName",
           {},
           {
             headers: {
@@ -78,7 +78,7 @@ function CreateManufacture() {
       });
 
       const res = await axios.post(
-        "http://54.159.41.228:4000/api/wlp/createManuFactur",
+        "https://api.websave.in/api/wlp/createManuFactur",
         formData,
         {
           headers: {

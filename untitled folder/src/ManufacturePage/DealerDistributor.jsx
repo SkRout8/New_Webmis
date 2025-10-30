@@ -58,7 +58,7 @@ function DealerDistributor() {
     const fetchDistributors = async () => {
         try {
             const res = await axios.post(
-                "http://54.159.41.228:4000/api/manufactur/fetchDistributor",
+                "https://api.websave.in/api/manufactur/fetchDistributor",
                 {},
                 { headers: { Authorization: `Bearer ${tkn}` } }
             );
@@ -72,7 +72,7 @@ function DealerDistributor() {
     const fetchDealers = async () => {
         try {
             const res = await axios.post(
-                "http://54.159.41.228:4000/api/manufactur/fetchDelerDistributor",
+                "https://api.websave.in/api/manufactur/fetchDelerDistributor",
                 {},
                 { headers: { Authorization: `Bearer ${tkn}` } }
             );
@@ -140,7 +140,7 @@ function DealerDistributor() {
         e.preventDefault();
         try {
             await axios.post(
-                "http://54.159.41.228:4000/api/manufactur/createDelerUnderDistributor",
+                "https://api.websave.in/api/manufactur/createDelerUnderDistributor",
                 newDealer,
                 { headers: { Authorization: `Bearer ${tkn}` } }
             );
@@ -179,7 +179,7 @@ function DealerDistributor() {
                 console.log("Deleting dealer:", id);
 
                 await axios.post(
-                    "http://54.159.41.228:4000/api/manufactur/deleteDelerDistributor",
+                    "https://api.websave.in/api/manufactur/deleteDelerDistributor",
                     { delerId: id }, // ✅ try dealerId
                     { headers: { Authorization: `Bearer ${tkn}` } }
                 );

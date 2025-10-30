@@ -17,7 +17,7 @@ function WlpDashboard() {
       setLoading(true);
       setError("");
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/wlp/fetchDashBoardData",
+        "https://api.websave.in/api/wlp/fetchDashBoardData",
         {},
         {
           headers: {

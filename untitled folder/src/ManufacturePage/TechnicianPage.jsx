@@ -9,10 +9,10 @@ import ManufactureNavbar from "./ManufactureNavbar";
 // =======================================================================
 
 // API Endpoints
-const CREATE_TECHNICIAN_API = "http://54.159.41.228:4000/api/manufactur/createTechnician";
-const FETCH_DISTRIBUTORS_API = "http://54.159.41.228:4000/api/manufactur/fetchAllDistributors";
-const FETCH_DEALERS_API = "http://54.159.41.228:4000/api/manufactur/fetchAlldelersUnderDistributor"; 
-const FETCH_TECHNICIANS_API = "http://54.159.41.228:4000/api/manufactur/fetchAllTechnicien";
+const CREATE_TECHNICIAN_API = "https://api.websave.in/api/manufactur/createTechnician";
+const FETCH_DISTRIBUTORS_API = "https://api.websave.in/api/manufactur/fetchAllDistributors";
+const FETCH_DEALERS_API = "https://api.websave.in/api/manufactur/fetchAlldelersUnderDistributor"; 
+const FETCH_TECHNICIANS_API = "https://api.websave.in/api/manufactur/fetchAllTechnicien";
 
 // NOTE: Use a secure method (e.g., React Context or Redux) to retrieve the token.
 const getAuthToken = () => {

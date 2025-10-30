@@ -13,7 +13,7 @@ const AdminDashboard = () => {
   const fetchData = async () => {
     try {
       const response = await axios.post(
-        "http://54.159.41.228:4000/api/admin/adminDashBoard",
+        "https://api.websave.in/api/admin/adminDashBoard",
         {},
         {
           headers: {
