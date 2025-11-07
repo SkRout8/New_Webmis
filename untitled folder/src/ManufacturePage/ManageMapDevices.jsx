@@ -9,7 +9,7 @@ const DEALER_API = 'https://api.websave.in/api/manufactur/fetchdelerOnBasisOfDis
 const DEVICE_NO_API = 'https://api.websave.in/api/manufactur/fetchDeviceNoOnBasisOfDeler';
 const SUBMIT_API = 'https://api.websave.in/api/manufactur/manuFacturMAPaDevice';
 const PACKAGE_API = 'https://api.websave.in/api/manufactur/fetchSubScriptionPackages';
-
+ 
 const COUNTRIES = [
   { code: 'IN', name: 'India' },
   { code: 'US', name: 'United States' },
@@ -316,7 +316,7 @@ function DeviceMappingDashboard() {
         logData[key] = formData[key];
       }
     }
-    logData.mappedSims = mappedSims;Z
+    logData.mappedSims = mappedSims;
     logData.selectedPackageDetails = selectedPackageDetails;
     console.log("--- Data Before Submission ---");
     console.log(logData);
