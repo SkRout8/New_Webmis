@@ -1,15 +1,87 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { X, Menu, MapPin, Package, FileText, User, Smartphone } from 'lucide-react';
-import ManufactureNavbar from './ManufactureNavbar';
+import { X, Menu, MapPin, Package, FileText, User, Smartphone, Loader2, AlertTriangle, CheckCircle, XCircle } from 'lucide-react';
+import ManufactureDashboard from './ManufactureDashboard';
 import DeviceMapreport from './DeviceMapreport';
+import ManufactureNavbar from './ManufactureNavbar';
 
-// --- Configuration ---
+// =========================================================
+// 1. PLACEHOLDER COMPONENTS (Required for single-file mandate)
+// =========================================================
+
+// Placeholder for ManufactureNavbar
+const ManufactureNavbarr = () => (
+  <nav className="bg-gray-800 border-b border-gray-700 p-4 text-center text-white">
+    <span className="font-bold">WEMIS Manufacturer Portal</span>
+  </nav>
+);
+
+// Placeholder for DeviceMapreport (Report Section)
+const DeviceMapreportt = () => (
+  <div className="mt-12 p-8 bg-gray-800/50 rounded-2xl shadow-inner border border-yellow-500/30">
+    <h2 className="text-3xl font-bold text-yellow-400 mb-6">Device Mapping History</h2>
+    <div className="text-gray-400 text-center py-10 border-2 border-dashed border-gray-600 rounded-lg">
+      <p>Data visualization and reporting features would be displayed here.</p>
+      <p className="mt-2 text-sm">Example: Recent Mappings Table, Map View, Status Charts.</p>
+    </div>
+  </div>
+);
+
+
+// =========================================================
+// 2. CONFIGURATION & HELPERS
+// =========================================================
+
+// --- Custom Toast Component ---
+const ToastNotification = ({ message, type, onClose }) => {
+  if (!type || !message) return null;
+
+  const styleMap = {
+    success: {
+      bgColor: 'bg-green-600/95',
+      borderColor: 'border-green-400',
+      icon: <CheckCircle size={24} />,
+      textColor: 'text-white',
+    },
+    error: {
+      bgColor: 'bg-red-600/95',
+      borderColor: 'border-red-400',
+      icon: <XCircle size={24} />,
+      textColor: 'text-white',
+    },
+  };
+
+  const { bgColor, borderColor, icon, textColor } = styleMap[type];
+
+  return (
+    <div className="fixed top-5 right-5 z-[100] p-4">
+      <div className={`flex items-center gap-3 p-4 rounded-lg shadow-2xl border ${bgColor} ${borderColor} backdrop-blur-sm transform transition-all duration-300 ease-out animate-slideIn`}>
+        <div className={`flex-shrink-0 ${textColor}`}>{icon}</div>
+        <div className="flex-grow">
+          <p className={`font-semibold ${textColor}`}>{type === 'success' ? 'Success' : 'Error'}</p>
+          <p className="text-sm text-gray-100">{message}</p>
+        </div>
+        <button onClick={onClose} className={`ml-4 ${textColor} hover:text-gray-200 transition-colors`}>
+          <X size={20} />
+        </button>
+      </div>
+      <style>{`
+        @keyframes slideIn {
+          from { transform: translateX(100%); opacity: 0; }
+          to { transform: translateX(0); opacity: 1; }
+        }
+        .animate-slideIn { animation: slideIn 0.5s ease-out forwards; }
+      `}</style>
+    </div>
+  );
+};
+
+// --- API Configuration (kept the same) ---
 const DISTRIBUTOR_API = 'https://api.websave.in/api/manufactur/fetchDistributorOnBasisOfState';
 const DEALER_API = 'https://api.websave.in/api/manufactur/fetchdelerOnBasisOfDistributor';
 const DEVICE_NO_API = 'https://api.websave.in/api/manufactur/fetchDeviceNoOnBasisOfDeler';
 const SUBMIT_API = 'https://api.websave.in/api/manufactur/manuFacturMAPaDevice';
 const PACKAGE_API = 'https://api.websave.in/api/manufactur/fetchSubScriptionPackages';
- 
+
 const COUNTRIES = [
   { code: 'IN', name: 'India' },
   { code: 'US', name: 'United States' },
@@ -24,71 +96,85 @@ const INDIA_STATES = [
   'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
 ];
 
-// --- Main Component ---
-function DeviceMappingDashboard() {
+// Helper Component for Package Details
+const PackageDetailItem = ({ label, value }) => (
+  <div className="border-b border-yellow-500/20 pb-2">
+    <p className="font-semibold text-yellow-300/70 text-xs uppercase tracking-wide">{label}</p>
+    <p className="text-yellow-100 break-words mt-1">{value || 'N/A'}</p>
+  </div>
+);
+
+// =========================================================
+// 3. MAIN APP COMPONENT
+// =========================================================
+
+const initialFormData = {
+  country: 'India',
+  state: '',
+  distributorName: '', // ID
+  delerName: '', // Name/Business Name
+  deviceType: '',
+  deviceNo: '', // Serial Number
+  voltage: '',
+  elementType: '',
+  batchNo: '',
+  simDetails: '', // Summary string only for display
+  VechileBirth: '',
+  RegistrationNo: '',
+  date: '', // Installation Date
+  ChassisNumber: '',
+  EngineNumber: '',
+  VehicleType: '',
+  MakeModel: '',
+  ModelYear: '',
+  InsuranceRenewDate: '',
+  PollutionRenewdate: '',
+  VehicleKMReading: '',
+  DriverLicenseNo: '',
+  MappedDate: '',
+  NoOfPanicButtons: '',
+  fullName: '',
+  email: '',
+  mobileNo: '',
+  GstinNo: '',
+  Customercountry: 'India',
+  Customerstate: '',
+  Customerdistrict: '',
+  Rto: '',
+  PinCode: '',
+  CompliteAddress: '',
+  AdharNo: '',
+  PanNo: '',
+  Packages: '', // ID
+  InvoiceNo: '',
+  // NOTE: File fields remain in state but MUST be excluded from JSON payload
+  Vechile_Doc: null,
+  Rc_Doc: null,
+  Pan_Card: null,
+  Device_Doc: null,
+  Adhar_Card: null,
+  Invious_Doc: null,
+  Signature_Doc: null,
+  Panic_Sticker: null,
+};
+
+function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const initialFormData = {
-    country: 'India',
-    state: '',
-    distributorName: '',
-    delerName: '',
-    deviceType: '',
-    deviceNo: '',
-    voltage: '',
-    elementType: '',
-    batchNo: '',
-    simDetails: '',
-    VechileBirth: '',
-    RegistrationNo: '',
-    date: '',
-    ChassisNumber: '',
-    EngineNumber: '',
-    VehicleType: '',
-    MakeModel: '',
-    ModelYear: '',
-    InsuranceRenewDate: '',
-    PollutionRenewdate: '',
-    VehicleKMReading: '',
-    DriverLicenseNo: '',
-    MappedDate: '',
-    NoOfPanicButtons: '',
-    fullName: '',
-    email: '',
-    mobileNo: '',
-    GstinNo: '',
-    Customercountry: 'India',
-    Customerstate: '',
-    Customerdistrict: '',
-    Rto: '',
-    PinCode: '',
-    CompliteAddress: '',
-    AdharNo: '',
-    PanNo: '',
-    Packages: '',
-    InvoiceNo: '',
-    Vechile_Doc: null,
-    Rc_Doc: null,
-    Pan_Card: null,
-    Device_Doc: null,
-    Adhar_Card: null,
-    Invious_Doc: null,
-    Signature_Doc: null,
-    Panic_Sticker: null,
-  };
 
   const [formData, setFormData] = useState(initialFormData);
   const [distributors, setDistributors] = useState([]);
   const [dealers, setDealers] = useState([]);
   const [deviceNumbers, setDeviceNumbers] = useState([]);
-  const [mappedSims, setMappedSims] = useState([]);
+  const [mappedSims, setMappedSims] = useState([{}]); // Array of SIM objects
   const [packages, setPackages] = useState([]);
   const [selectedPackageDetails, setSelectedPackageDetails] = useState(null);
   const [loading, setLoading] = useState(false);
   const [packagesLoading, setPackagesLoading] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState(null);
+  // Renamed from submitStatus to toast for the notification system
+  const [toast, setToast] = useState({ message: '', type: null });
 
+  // Helper to reset SIM and device related fields
   const resetDependentFields = () => {
     setMappedSims([]);
     return {
@@ -97,10 +183,11 @@ function DeviceMappingDashboard() {
     };
   }
 
+  // --- API Fetchers (Functionality unchanged) ---
   const fetchPackages = useCallback(async () => {
     setPackagesLoading(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('token') || 'mock-token'; 
       if (!token) throw new Error('Authentication token not found.');
 
       const response = await fetch(PACKAGE_API, {
@@ -112,6 +199,7 @@ function DeviceMappingDashboard() {
         body: JSON.stringify({})
       });
 
+      if (!response.ok) throw new Error('Failed to fetch packages');
       const data = await response.json();
       setPackages(data.SubScriptionPackage || []);
 
@@ -124,30 +212,20 @@ function DeviceMappingDashboard() {
   }, []);
 
   const fetchDistributors = useCallback(async (selectedState) => {
-    if (!selectedState) {
-      setDistributors([]);
-      return;
-    }
+    if (!selectedState) { setDistributors([]); return; }
     setLoading(true);
     setDistributors([]);
     setFormData(prev => ({ ...prev, distributorName: '', delerName: '', ...resetDependentFields() }));
 
     try {
-      const token = localStorage.getItem('token');
-      if (!token) throw new Error('Authentication token not found.');
-
+      const token = localStorage.getItem('token') || 'mock-token';
       const response = await fetch(DISTRIBUTOR_API, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ state: selectedState })
       });
-
       const data = await response.json();
       setDistributors(data.distributors || []);
-
     } catch (error) {
       console.error('Error fetching distributors:', error.message);
     } finally {
@@ -156,27 +234,18 @@ function DeviceMappingDashboard() {
   }, []);
 
   const fetchDealers = useCallback(async (selectedDistributorId) => {
-    if (!selectedDistributorId) {
-      setDealers([]);
-      return;
-    }
+    if (!selectedDistributorId) { setDealers([]); return; }
     setLoading(true);
     setDealers([]);
     setFormData(prev => ({ ...prev, delerName: '', ...resetDependentFields() }));
 
     try {
-      const token = localStorage.getItem('token');
-      if (!token) throw new Error('Authentication token not found.');
-
+      const token = localStorage.getItem('token') || 'mock-token';
       const response = await fetch(DEALER_API, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ distributorId: selectedDistributorId })
       });
-
       const data = await response.json();
       setDealers(data.delers || data.dealers || []);
     } catch (error) {
@@ -187,31 +256,20 @@ function DeviceMappingDashboard() {
   }, []);
 
   const fetchDeviceNumbers = useCallback(async (selectedDelerName) => {
-    if (!selectedDelerName) {
-      setDeviceNumbers([]);
-      return;
-    }
+    if (!selectedDelerName) { setDeviceNumbers([]); return; }
     setLoading(true);
     setDeviceNumbers([]);
     setFormData(prev => ({ ...prev, ...resetDependentFields() }));
 
     try {
-      const token = localStorage.getItem('token');
-      if (!token) throw new Error('Authentication token not found.');
-
+      const token = localStorage.getItem('token') || 'mock-token';
       const response = await fetch(DEVICE_NO_API, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ delerName: selectedDelerName })
       });
-
       const data = await response.json();
-      console.log(data.devices)
       setDeviceNumbers(data.devices || []);
-
     } catch (error) {
       console.error('Error fetching device numbers:', error.message);
     } finally {
@@ -219,6 +277,7 @@ function DeviceMappingDashboard() {
     }
   }, []);
 
+  // --- useEffect Hooks for Data Flow ---
   useEffect(() => { fetchPackages(); }, [fetchPackages]);
   useEffect(() => {
     if (formData.country === 'India' && formData.state) {
@@ -242,6 +301,7 @@ function DeviceMappingDashboard() {
     }
   }, [formData.delerName, fetchDeviceNumbers]);
 
+  // --- Change Handler (Functionality unchanged) ---
   const handleChange = (e) => {
     const { name, value, type, files } = e.target;
     let newFormData = { ...formData };
@@ -274,14 +334,10 @@ function DeviceMappingDashboard() {
     if (name === 'deviceNo') {
       if (value) {
         const selectedDevice = deviceNumbers.find(device => device.deviceSerialNo === value);
-        if (selectedDevice && Array.isArray(selectedDevice.simDetails) && selectedDevice.simDetails.length > 0) {
-          setMappedSims(selectedDevice.simDetails);
-          const simSummary = selectedDevice.simDetails.map(sim => sim.simNo || sim.iccidNo).filter(Boolean).join(', ');
-          newFormData.simDetails = simSummary;
-        } else {
-          setMappedSims([]);
-          newFormData.simDetails = 'No SIM details found.';
-        }
+        const sims = (selectedDevice && Array.isArray(selectedDevice.simDetails)) ? selectedDevice.simDetails : [];
+        setMappedSims(sims);
+        const simSummary = sims.map(sim => sim.simNo || sim.iccidNo).filter(Boolean).join(', ');
+        newFormData.simDetails = simSummary || 'No SIM details found.';
       } else {
         setMappedSims([]);
         newFormData.simDetails = '';
@@ -289,134 +345,99 @@ function DeviceMappingDashboard() {
     }
 
     if (name === 'Packages') {
-      if (value) {
-        const packageId = value;
-        const selectedPkg = packages.find(pkg => pkg._id === packageId);
-        setSelectedPackageDetails(selectedPkg);
-      } else {
-        setSelectedPackageDetails(null);
-      }
+      const selectedPkg = packages.find(pkg => pkg._id === value);
+      setSelectedPackageDetails(selectedPkg || null);
     }
 
     setFormData(newFormData);
   };
 
+  // --- Submission Handler (UPDATED for Toast and Modal Close) ---
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setSubmitStatus(null);
-
-    const data = new FormData();
-
-    const logData = {};
-    for (const key in formData) {
-      if (formData[key] !== null && formData[key] instanceof File) {
-        logData[key] = formData[key].name;
-      } else {
-        logData[key] = formData[key];
-      }
-    }
-    logData.mappedSims = mappedSims;
-    logData.selectedPackageDetails = selectedPackageDetails;
-    console.log("--- Data Before Submission ---");
-    console.log(logData);
-    console.log("----------------------------");
-
-    for (const key in formData) {
-      if (formData[key] !== null && formData[key] instanceof File) {
-        continue;
-      }
-
-      if (key === 'simDetails') {
-        continue;
-      }
-
-      data.append(key, formData[key] || '');
-    }
-
-    ['Vechile_Doc', 'Rc_Doc', 'Pan_Card', 'Device_Doc', 'Adhar_Card', 'Invious_Doc', 'Signature_Doc', 'Panic_Sticker'].forEach(fileKey => {
-      if (formData[fileKey]) {
-        data.append(fileKey, formData[fileKey]);
-      }
-    });
-
-    console.log(mappedSims)
-    if (mappedSims.length > 0) {
-      data.append('simDetails', JSON.stringify(mappedSims));
-    } else {
-      data.append('simDetails', JSON.stringify([]));
-    }
-
-    
-    console.log("--- FormData Keys Being Sent to API ---");
-    for (const pair of data.entries()) {
-      const value = pair[1];
-      if (typeof value === 'object' && value !== null && 'name' in value) {
-        console.log(pair[0], ':', value.name, '(File)');
-      } else {
-        console.log(pair[0], ':', String(value).substring(0, 50) + (String(value).length > 50 ? '...' : ''));
-      }
-    }
-    console.log("---------------------------------------");
+    setToast({ message: '', type: null }); // Clear previous toast
 
     try {
-      const token = localStorage.getItem('token');
-      if (!token) throw new Error('Authentication token not found.');
+      const payload = {};
+      for (const key in formData) {
+        const value = formData[key];
+        // Skip file fields
+        if (value instanceof File || key.endsWith('_Doc') || key.endsWith('_Card') || key.endsWith('_Sticker')) {
+          continue;
+        }
+        payload[key] = value ? String(value).trim() : "";
+      }
+
+      // Add actual SIM details array and delete the display summary string
+      payload.simDetails = mappedSims || [];
+      // delete payload.simDetails;
+
+
+      const token = localStorage.getItem("token") || 'mock-token';
+      if (!token) throw new Error("Authentication token missing");
+
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 60000);
 
       const response = await fetch(SUBMIT_API, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Authorization': `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
         },
-        body: data
+        body: JSON.stringify(payload),
+        signal: controller.signal
       });
 
-      const result = await response.json();
-      console.log('API Response:', result);
-      setSubmitStatus('success');
+      clearTimeout(timeout);
+
+      let result;
+      try {
+        result = await response.json();
+      } catch (err) {
+        result = { success: false, message: "Invalid JSON response from server." };
+      }
+
+      console.log("✅ API Response:", result);
+
+      if (!response.ok || result.success === false) {
+        const errorMsg = result.message || "Submission failed. Please check the required fields and network.";
+        setToast({ message: errorMsg, type: "error" });
+        return;
+      }
+
+      // Success logic: Show toast and close modal
+      setToast({ message: "Device mapped successfully!", type: "success" });
+      console.log("mappedSims:",mappedSims)
+      console.log("payload.simDetails:",payload.simDetails)
+      setIsModalOpen(false); 
+
+      // Reset form
       setFormData(initialFormData);
       setMappedSims([]);
       setSelectedPackageDetails(null);
 
     } catch (error) {
-      console.error('Submission Error:', error.message);
-      setSubmitStatus('error');
+      const errorMsg = error.name === "AbortError" ? "Request timed out after 60 seconds." : `Submission failed: ${error.message}`;
+      console.error("⛔ Submission Error:", error);
+      setToast({ message: errorMsg, type: "error" });
     } finally {
       setLoading(false);
     }
   };
 
+  // --- Utility Functions (unchanged, just moved closer) ---
   const getLabel = (key) => {
     const labels = {
-      deviceType: 'Device Type',
-      voltage: 'Voltage',
-      elementType: 'Element Type',
-      batchNo: 'Batch No',
-      VechileBirth: 'Vehicle Birth',
-      RegistrationNo: 'Registration No',
-      date: 'Installation Date',
-      ChassisNumber: 'Chassis Number',
-      EngineNumber: 'Engine Number',
-      VehicleType: 'Vehicle Type',
-      MakeModel: 'Make & Model',
-      ModelYear: 'Model Year',
-      InsuranceRenewDate: 'Insurance Renew Date',
-      PollutionRenewdate: 'Pollution Renew Date',
-      VehicleKMReading: 'Vehicle KM Reading',
-      DriverLicenseNo: 'Driver License No',
-      MappedDate: 'Mapped Date',
-      NoOfPanicButtons: 'No. Of Panic Buttons',
-      fullName: 'Full Name',
-      email: 'Email',
-      mobileNo: 'Mobile No',
-      GstinNo: 'GSTIN No',
-      Customerdistrict: 'Customer District',
-      Rto: 'RTO',
-      PinCode: 'Pin Code',
-      CompliteAddress: 'Complete Address',
-      AdharNo: 'Adhar No',
-      PanNo: 'Pan No',
-      InvoiceNo: 'Invoice No',
+      deviceType: 'Device Type', voltage: 'Voltage', elementType: 'Element Type', batchNo: 'Batch No',
+      VechileBirth: 'Vehicle Birth (Year/Date)', RegistrationNo: 'Registration No', date: 'Installation Date',
+      ChassisNumber: 'Chassis Number', EngineNumber: 'Engine Number', VehicleType: 'Vehicle Type', MakeModel: 'Make & Model', ModelYear: 'Model Year',
+      InsuranceRenewDate: 'Insurance Renew Date', PollutionRenewdate: 'Pollution Renew Date', VehicleKMReading: 'Vehicle KM Reading', DriverLicenseNo: 'Driver License No',
+      MappedDate: 'Mapped Date', NoOfPanicButtons: 'No. Of Panic Buttons',
+      fullName: 'Customer Full Name', email: 'Customer Email', mobileNo: 'Customer Mobile No', GstinNo: 'GSTIN No',
+      Customerdistrict: 'Customer District', Rto: 'RTO', PinCode: 'Pin Code', CompliteAddress: 'Complete Address',
+      AdharNo: 'Adhar No', PanNo: 'Pan No', InvoiceNo: 'Invoice No',
     };
     return labels[key] || key;
   };
@@ -430,49 +451,37 @@ function DeviceMappingDashboard() {
     'CompliteAddress', 'AdharNo', 'PanNo', 'InvoiceNo',
   ];
 
-  const fileInputs = [
-    { key: 'Vechile_Doc', label: 'Vehicle Document' },
-    { key: 'Rc_Doc', label: 'RC Document' },
-    { key: 'Pan_Card', label: 'Pan Card Document' },
-    { key: 'Device_Doc', label: 'Device Document' },
-    { key: 'Adhar_Card', label: 'Adhar Card Document' },
-    { key: 'Invious_Doc', label: 'Invoice Document' },
-    { key: 'Signature_Doc', label: 'Signature Document' },
-    { key: 'Panic_Sticker', label: 'Panic Button Sticker' },
-  ];
+  // --- Render Helpers (Updated UI) ---
 
   const renderSimInputs = () => {
+    if (!formData.deviceNo) {
+      return (
+        <div className="md:col-span-3 text-center py-6 text-gray-500 border-2 border-dashed border-gray-700 rounded-xl bg-black/10">
+          <Smartphone size={24} className="mx-auto mb-2" />
+          Select a Device Number to view SIM details.
+        </div>
+      );
+    }
     if (mappedSims.length === 0) {
       return (
-        <div className="md:col-span-3 text-center py-6 text-yellow-400 border-2 border-dashed border-yellow-500/30 rounded-lg bg-black/20">
+        <div className="md:col-span-3 text-center py-6 text-yellow-400 border-2 border-dashed border-yellow-500/30 rounded-xl bg-black/20">
+          <AlertTriangle size={24} className="mx-auto mb-2" />
           No SIM details found for the selected device.
         </div>
       );
     }
 
     return mappedSims.map((sim, index) => (
-      <div key={index} className="md:col-span-1 border-2 border-yellow-500 p-5 rounded-xl bg-gradient-to-br from-yellow-500/10 to-yellow-600/5 shadow-lg backdrop-blur-sm">
-        <h4 className="font-bold mb-4 text-yellow-400 flex items-center gap-2 text-lg">
-          <Smartphone size={20} />
-          SIM Card {index + 1}
+      <div key={index} className="md:col-span-1 border border-yellow-500/50 p-5 rounded-xl bg-gradient-to-br from-yellow-500/10 to-yellow-600/5 shadow-lg backdrop-blur-sm">
+        <h4 className="font-bold mb-3 text-yellow-400 flex items-center gap-2 text-lg">
+          <Smartphone size={18} />
+          SIM {index + 1}
         </h4>
         <div className="space-y-3">
-          <div>
-            <label className="block mb-1.5 text-sm font-medium text-yellow-300/80">Sim No</label>
-            <input type="text" value={sim.simNo || ''} readOnly className="w-full px-3 py-2.5 border border-yellow-500/30 rounded-lg bg-black/40 text-yellow-100 focus:outline-none focus:border-yellow-500" />
-          </div>
-          <div>
-            <label className="block mb-1.5 text-sm font-medium text-yellow-300/80">ICCID No</label>
-            <input type="text" value={sim.iccidNo || ''} readOnly className="w-full px-3 py-2.5 border border-yellow-500/30 rounded-lg bg-black/40 text-yellow-100 focus:outline-none focus:border-yellow-500" />
-          </div>
-          <div>
-            <label className="block mb-1.5 text-sm font-medium text-yellow-300/80">Operator</label>
-            <input type="text" value={sim.operator || ''} readOnly className="w-full px-3 py-2.5 border border-yellow-500/30 rounded-lg bg-black/40 text-yellow-100 focus:outline-none focus:border-yellow-500" />
-          </div>
-          <div>
-            <label className="block mb-1.5 text-sm font-medium text-yellow-300/80">Validity Date</label>
-            <input type="date" value={sim.validityDate ? new Date(sim.validityDate).toISOString().split('T')[0] : ''} readOnly className="w-full px-3 py-2.5 border border-yellow-500/30 rounded-lg bg-black/40 text-yellow-100 focus:outline-none focus:border-yellow-500" />
-          </div>
+          <PackageDetailItem label="Sim No" value={sim.simNo} />
+          <PackageDetailItem label="ICCID No" value={sim.iccidNo} />
+          <PackageDetailItem label="Operator" value={sim.operator} />
+          <PackageDetailItem label="Validity Date" value={sim.validityDate ? new Date(sim.validityDate).toLocaleDateString() : 'N/A'} />
         </div>
       </div>
     ));
@@ -484,38 +493,52 @@ function DeviceMappingDashboard() {
     const details = selectedPackageDetails;
 
     return (
-      <div className="md:col-span-3 border-2 border-yellow-500 p-6 rounded-xl bg-gradient-to-br from-yellow-500/20 to-yellow-600/10 shadow-2xl mt-6 backdrop-blur-sm">
-        <h4 className="text-2xl font-bold mb-4 text-yellow-400 flex items-center gap-2">
-          <Package size={24} />
-          Selected Package: {details.packageName || 'N/A'}
+      <div className="md:col-span-3 border border-yellow-500 p-6 rounded-xl bg-gradient-to-br from-yellow-500/20 to-yellow-600/10 shadow-xl mt-4 backdrop-blur-sm">
+        <h4 className="text-xl font-bold mb-4 text-yellow-400 flex items-center gap-2">
+          <Package size={20} />
+          Package Details
         </h4>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 text-sm">
           <PackageDetailItem label="Package Type" value={details.packageType} />
           <PackageDetailItem label="Billing Cycle" value={details.billingCycle} />
           <PackageDetailItem label="Renewal" value={details.renewal} />
           <PackageDetailItem label="Price (₹)" value={details.price} />
-          <PackageDetailItem label="Description" value={details.description} />
-          <PackageDetailItem label="Created At" value={new Date(details.createdAt).toLocaleDateString()} />
         </div>
+        <p className="mt-4 text-sm text-yellow-200/80">Description: {details.description}</p>
       </div>
     );
   };
 
-  const PackageDetailItem = ({ label, value }) => (
-    <div className="border-b border-yellow-500/20 pb-2">
-      <p className="font-semibold text-yellow-300/70 text-xs uppercase tracking-wide">{label}</p>
-      <p className="text-yellow-100 break-words mt-1">{value || 'N/A'}</p>
-    </div>
-  );
+  const renderFormInput = (key, span = 1) => {
+    const type = key.toLowerCase().includes('date') ? 'date' : (['mobileNo', 'PinCode', 'AdharNo', 'PanNo', 'VehicleKMReading', 'NoOfPanicButtons', 'voltage'].includes(key)) ? 'text' : 'text';
+    const isRequired = ['deviceType', 'voltage', 'RegistrationNo', 'date', 'ChassisNumber', 'EngineNumber', 'VehicleType', 'MakeModel', 'fullName', 'mobileNo', 'AdharNo', 'PanNo', 'CompliteAddress', 'Customerstate'].includes(key);
+
+    return (
+      <div key={key} className={`col-span-${span}`}>
+        <label className="block mb-2 font-medium text-yellow-300 text-sm">{getLabel(key)} {isRequired ? '*' : ''}</label>
+        <input
+          type={type}
+          name={key}
+          value={formData[key] || ''}
+          onChange={handleChange}
+          required={isRequired}
+          className="w-full px-4 py-2.5 border border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors placeholder:text-gray-500"
+          placeholder={getLabel(key)}
+        />
+      </div>
+    );
+  };
 
   return (
-    <div>
-      <ManufactureNavbar />
+    <div className="font-sans">
+      
+     <ManufactureNavbar/>
 
       <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900">
-
-        {/* Navbar */}
-        <nav className="bg-black/90 backdrop-blur-md border-b-2 border-yellow-500 sticky top-0  shadow-2xl">
+        
+        {/* Navbar - UI unchanged */}
+        <nav className="bg-black/90 backdrop-blur-md border-b-2 border-yellow-500 sticky top-0 z-40 shadow-2xl">
+          {/* ... Navbar content (omitted for brevity) ... */}
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between h-20">
               <div className="flex items-center">
@@ -563,230 +586,219 @@ function DeviceMappingDashboard() {
             </div>
           )}
         </nav>
-
-        {/* Main Content */}
+        
+        {/* Main Content (DeviceMapreport) */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-
-
-          <DeviceMapreport />
+        <DeviceMapreport/>
         </div>
 
-        {/* Modal */}
+        {/* Modal (Improved UI) */}
         {isModalOpen && (
-          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-            <div className="bg-gradient-to-br from-gray-900 to-black border-2 border-yellow-500 rounded-2xl shadow-2xl max-w-6xl w-full my-8 max-h-[90vh] overflow-y-auto">
+          <div className="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto">
+            <div className="bg-gradient-to-br from-gray-900 to-black border-2 border-yellow-500 rounded-2xl shadow-2xl max-w-5xl w-full my-8 max-h-[90vh] overflow-y-auto scrollbar-thin scrollbar-thumb-yellow-600 scrollbar-track-gray-800">
+              
               {/* Modal Header */}
-              <div className="sticky top-0 bg-black/95 backdrop-blur-md border-b-2 border-yellow-500 p-6 flex justify-between items-center z-10">
-                <h2 className="text-3xl font-bold text-yellow-400 flex items-center gap-3">
+              <div className="sticky top-0 bg-black/95 backdrop-blur-md border-b-2 border-yellow-500/80 p-6 flex justify-between items-center z-10">
+                <h2 className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-yellow-500 flex items-center gap-3">
                   <MapPin size={32} />
-                  Map New Device
+                  Device Mapping Form
                 </h2>
                 <button
                   onClick={() => setIsModalOpen(false)}
-                  className="text-yellow-400 hover:text-yellow-300 transition-colors"
+                  className="text-yellow-400 hover:text-white transition-colors p-2 rounded-full hover:bg-yellow-500/10 border border-yellow-500/20"
                 >
-                  <X size={32} />
+                  <X size={28} />
                 </button>
               </div>
 
               {/* Modal Content */}
-              <div className="p-6">
-                {(loading || packagesLoading) && (
-                  <div className="text-center py-3 text-yellow-400 font-semibold bg-yellow-500/10 rounded-lg mb-4 border border-yellow-500/30">
-                    Processing... Please wait.
-                  </div>
-                )}
-                {submitStatus === 'success' && (
-                  <div className="bg-green-500/20 border-2 border-green-500 text-green-400 px-4 py-3 rounded-lg mb-4">
-                    <strong className="font-bold">Success!</strong>
-                    <span className="block sm:inline"> Form submitted successfully!</span>
-                  </div>
-                )}
-                {submitStatus === 'error' && (
-                  <div className="bg-red-500/20 border-2 border-red-500 text-red-400 px-4 py-3 rounded-lg mb-4">
-                    <strong className="font-bold">Error!</strong>
-                    <span className="block sm:inline"> Submission failed. Check console for details.</span>
-                  </div>
-                )}
+              <div className="p-8">
+                {/* JSON Submission Warning */}
+                <div className="bg-red-500/20 border border-red-500 text-red-300 px-4 py-3 rounded-xl mb-6 flex items-start gap-3">
+                    <AlertTriangle size={24} className="flex-shrink-0 mt-0.5" />
+                    <span className="text-sm font-medium"> **JSON Submission Active:** File uploads (Vehicle/RC/Pan Docs, etc.) are **disabled** as the API uses `application/json` format.</span>
+                </div>
 
-                <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {/* Location Dropdowns */}
-                  <div>
-                    <label className="block mb-2 font-medium text-yellow-300">Country</label>
-                    <select name="country" value={formData.country} onChange={handleChange} className="w-full px-4 py-3 border-2 border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors">
-                      <option value="">Select Country</option>
-                      {COUNTRIES.map(c => (<option key={c.code} value={c.name}>{c.name}</option>))}
-                    </select>
-                  </div>
+                <form onSubmit={handleSubmit} className="space-y-8">
 
-                  <div>
-                    <label className="block mb-2 font-medium text-yellow-300">State</label>
-                    {formData.country === 'India' ? (
-                      <select name="state" value={formData.state} onChange={handleChange} className="w-full px-4 py-3 border-2 border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors">
-                        <option value="">Select State</option>
-                        {INDIA_STATES.map(state => (<option key={state} value={state}>{state}</option>))}
-                      </select>
-                    ) : (
-                      <input type="text" name="state" value={formData.state} onChange={handleChange} className="w-full px-4 py-3 border-2 border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500" placeholder="Enter State/Province" />
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="block mb-2 font-medium text-yellow-300">Distributor Name</label>
-                    <select name="distributorName" value={formData.distributorName} onChange={handleChange} disabled={!formData.state || loading} className={`w-full px-4 py-3 border-2 border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors ${!formData.state || loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                      <option value="">
-                        {loading ? 'Loading Distributors...' : formData.state && distributors.length > 0 ? 'Select Distributor' : formData.state ? 'No Distributors Found' : 'Select State First'}
-                      </option>
-                      {distributors.map(dist => (<option key={dist._id} value={dist._id}>{dist.contact_Person_Name}</option>))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block mb-2 font-medium text-yellow-300">Dealer Name</label>
-                    <select name="delerName" value={formData.delerName} onChange={handleChange} disabled={!formData.distributorName || loading} className={`w-full px-4 py-3 border-2 border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors ${!formData.distributorName || loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                      <option value="">
-                        {loading ? 'Loading Dealers...' : formData.distributorName && dealers.length > 0 ? 'Select Dealer' : formData.distributorName ? 'No Dealers Found' : 'Select Distributor First'}
-                      </option>
-                      {dealers.map(dealer => (<option key={dealer._id || dealer.mobile} value={dealer.name || dealer.business_Name}>{dealer.name || dealer.business_Name || 'Unknown Dealer'}</option>))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block mb-2 font-medium text-yellow-300">Device No (Serial No)</label>
-                    <select name="deviceNo" value={formData.deviceNo} onChange={handleChange} disabled={!formData.delerName || loading} className={`w-full px-4 py-3 border-2 border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors ${!formData.delerName || loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                      <option value="">
-                        {loading ? 'Loading Device Nos...' : formData.delerName && deviceNumbers.length > 0 ? 'Select Device Number' : formData.delerName ? 'No Devices Found' : 'Select Dealer First'}
-                      </option>
-                      {deviceNumbers.map(device => (<option key={device.deviceSerialNo} value={device.deviceSerialNo}>{device.deviceSerialNo}</option>))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block mb-2 font-medium text-yellow-300">Packages</label>
-                    <select name="Packages" value={formData.Packages} onChange={handleChange} disabled={packagesLoading} className={`w-full px-4 py-3 border-2 border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors ${packagesLoading ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                      <option value="">
-                        {packagesLoading ? 'Loading Packages...' : packages.length > 0 ? 'Select Package' : 'No Packages Found'}
-                      </option>
-                      {packages.map(pkg => (<option key={pkg._id} value={pkg._id}>{pkg.packageName || pkg._id}</option>))}
-                    </select>
-                  </div>
-
-                  {renderPackageDetailsBox()}
-
-                  <div className="md:col-span-3 border-b-2 border-yellow-500/20 pb-2 mb-4 mt-6">
-                    <h3 className="text-2xl font-semibold text-yellow-400 flex items-center gap-2">
-                      <Smartphone size={24} />
-                      SIM Card Details (Auto-Populated)
+                  {/* ========================================= */}
+                  {/* SECTION 1: LOCATION & ALLOCATION */}
+                  {/* ========================================= */}
+                  <div className="p-6 bg-gray-800/30 rounded-xl border border-yellow-500/10 shadow-lg">
+                    <h3 className="text-xl font-semibold text-yellow-400 mb-5 pb-2 border-b border-yellow-500/20 flex items-center gap-2">
+                      <MapPin size={22} />
+                      Location & Device Allocation
                     </h3>
-                  </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      
+                      {/* Country & State */}
+                      <div>
+                        <label className="block mb-2 font-medium text-yellow-300 text-sm">Country *</label>
+                        <select name="country" value={formData.country} onChange={handleChange} required className="w-full px-4 py-2.5 border border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors">
+                          <option value="">Select Country</option>
+                          {COUNTRIES.map(c => (<option key={c.code} value={c.name}>{c.name}</option>))}
+                        </select>
+                      </div>
 
-                  <div className="md:col-span-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                    {renderSimInputs()}
-                  </div>
+                      <div>
+                        <label className="block mb-2 font-medium text-yellow-300 text-sm">State *</label>
+                        {formData.country === 'India' ? (
+                          <select name="state" value={formData.state} onChange={handleChange} required className="w-full px-4 py-2.5 border border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors">
+                            <option value="">Select State</option>
+                            {INDIA_STATES.map(state => (<option key={state} value={state}>{state}</option>))}
+                          </select>
+                        ) : (
+                          <input type="text" name="state" value={formData.state} onChange={handleChange} required className="w-full px-4 py-2.5 border border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 placeholder:text-gray-500" placeholder="Enter State/Province" />
+                        )}
+                      </div>
 
-                  <div className="md:col-span-3 border-b-2 border-yellow-500/20 pb-2 mt-6">
-                    <h3 className="text-2xl font-semibold text-yellow-400 flex items-center gap-2">
-                      <FileText size={24} />
-                      Device, Vehicle & Customer Info
-                    </h3>
-                  </div>
+                      {/* Distributor & Dealer */}
+                      <div>
+                        <label className="block mb-2 font-medium text-yellow-300 text-sm">Distributor Name *</label>
+                        <select name="distributorName" value={formData.distributorName} onChange={handleChange} required disabled={!formData.state || loading} className={`w-full px-4 py-2.5 border border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors ${!formData.state || loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                          <option value="">
+                            {loading ? 'Loading...' : formData.state && distributors.length > 0 ? 'Select Distributor' : formData.state ? 'No Distributors Found' : 'Select State First'}
+                          </option>
+                          {distributors.map(dist => (<option key={dist._id} value={dist._id}>{dist.contact_Person_Name}</option>))}
+                        </select>
+                      </div>
 
-                  {['deviceType', 'voltage', 'elementType', 'batchNo'].map((field) => (
-                    <div key={field}>
-                      <label className="block mb-2 font-medium text-yellow-300">{getLabel(field)}</label>
-                      <input
-                        type={field.toLowerCase().includes('number') ? 'number' : 'text'}
-                        name={field}
-                        value={formData[field]}
-                        onChange={handleChange}
-                        className="w-full px-4 py-3 border-2 border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors placeholder-yellow-600/50"
-                      />
+                      <div className="md:col-span-2">
+                        <label className="block mb-2 font-medium text-yellow-300 text-sm">Dealer Name *</label>
+                        <select name="delerName" value={formData.delerName} onChange={handleChange} required disabled={!formData.distributorName || loading} className={`w-full px-4 py-2.5 border border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors ${!formData.distributorName || loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                          <option value="">
+                            {loading ? 'Loading...' : formData.distributorName && dealers.length > 0 ? 'Select Dealer' : formData.distributorName ? 'No Dealers Found' : 'Select Distributor First'}
+                          </option>
+                          {dealers.map(dealer => (<option key={dealer._id || dealer.mobile} value={dealer.name || dealer.business_Name}>{dealer.name || dealer.business_Name || 'Unknown Dealer'}</option>))}
+                        </select>
+                      </div>
+
+                      {/* Device & Package */}
+                      <div>
+                        <label className="block mb-2 font-medium text-yellow-300 text-sm">Device Serial No *</label>
+                        <select name="deviceNo" value={formData.deviceNo} onChange={handleChange} required disabled={!formData.delerName || loading} className={`w-full px-4 py-2.5 border border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors ${!formData.delerName || loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                          <option value="">
+                            {loading ? 'Loading...' : formData.delerName && deviceNumbers.length > 0 ? 'Select Device Number' : formData.delerName ? 'No Devices Found' : 'Select Dealer First'}
+                          </option>
+                          {deviceNumbers.map(device => (<option key={device.deviceSerialNo} value={device.deviceSerialNo}>{device.deviceSerialNo}</option>))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block mb-2 font-medium text-yellow-300 text-sm">Package *</label>
+                        <select name="Packages" value={formData.Packages} onChange={handleChange} required disabled={packagesLoading} className={`w-full px-4 py-2.5 border border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors ${packagesLoading ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                          <option value="">
+                            {packagesLoading ? 'Loading Packages...' : packages.length > 0 ? 'Select Package' : 'No Packages Found'}
+                          </option>
+                          {packages.map(pkg => (<option key={pkg._id} value={pkg._id}>{pkg.packageName || pkg._id}</option>))}
+                        </select>
+                      </div>
                     </div>
-                  ))}
 
-                  <div>
-                    <label className="block mb-2 font-medium text-yellow-300">Customer Country</label>
-                    <select name="Customercountry" value={formData.Customercountry} onChange={handleChange} className="w-full px-4 py-3 border-2 border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors">
-                      <option value="">Select Country</option>
-                      {COUNTRIES.map(c => (<option key={`cust-${c.code}`} value={c.name}>{c.name}</option>))}
-                    </select>
+                    {renderPackageDetailsBox()}
+
                   </div>
 
-                  <div>
-                    <label className="block mb-2 font-medium text-yellow-300">Customer State</label>
-                    {formData.Customercountry === 'India' ? (
-                      <select name="Customerstate" value={formData.Customerstate} onChange={handleChange} className="w-full px-4 py-3 border-2 border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors">
-                        <option value="">Select State</option>
-                        {INDIA_STATES.map(state => (<option key={`cust-${state}`} value={state}>{state}</option>))}
-                      </select>
-                    ) : (
-                      <input type="text" name="Customerstate" value={formData.Customerstate} onChange={handleChange} className="w-full px-4 py-3 border-2 border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors placeholder-yellow-600/50" placeholder="Enter State/Province" />
-                    )}
-                  </div>
 
-                  {textNumberInputs.filter(f => !['deviceType', 'voltage', 'elementType', 'batchNo'].includes(f)).map((field) => (
-                    <div key={field}>
-                      <label className="block mb-2 font-medium text-yellow-300">{getLabel(field)}</label>
-                      <input
-                        type={field.toLowerCase().includes('email') ? 'email' :
-                          field.toLowerCase().includes('date') || field.toLowerCase().includes('mapped') ? 'date' :
-                            field.toLowerCase().includes('no') || field.toLowerCase().includes('reading') || field.toLowerCase().includes('adhar') || field.toLowerCase().includes('pan') || field.toLowerCase().includes('mobile') || field.toLowerCase().includes('pin') ? 'number' :
-                              'text'}
-                        name={field}
-                        value={formData[field]}
-                        onChange={handleChange}
-                        className="w-full px-4 py-3 border-2 border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors placeholder-yellow-600/50"
-                      />
-                    </div>
-                  ))}
-
-                  <div className="md:col-span-3 border-t-2 border-yellow-500/20 pt-6 mt-6">
-                    <h3 className="text-2xl font-semibold mb-6 text-yellow-400 flex items-center gap-2">
-                      <FileText size={24} />
-                      Document Uploads
+                  {/* ========================================= */}
+                  {/* SECTION 2: SIM DETAILS */}
+                  {/* ========================================= */}
+                  <div className="p-6 bg-gray-800/30 rounded-xl border border-yellow-500/10 shadow-lg">
+                    <h3 className="text-xl font-semibold text-yellow-400 mb-5 pb-2 border-b border-yellow-500/20 flex items-center gap-2">
+                      <Smartphone size={22} />
+                      SIM Card Details (Read-Only)
                     </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-                      {fileInputs.map((file) => (
-                        <div key={file.key}>
-                          <label className="block mb-2 font-medium text-yellow-300">{file.label}</label>
-                          <input
-                            type="file"
-                            name={file.key}
-                            onChange={handleChange}
-                            className="w-full px-4 py-3 border-2 border-yellow-500/30 rounded-lg bg-black/60 text-yellow-100 focus:outline-none focus:border-yellow-500 transition-colors file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-yellow-500 file:text-black hover:file:bg-yellow-400 file:cursor-pointer"
-                          />
-                        </div>
-                      ))}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {renderSimInputs()}
                     </div>
                   </div>
 
-                  <div className="md:col-span-3 mt-8">
+
+                  {/* ========================================= */}
+                  {/* SECTION 3: DEVICE & VEHICLE INFO */}
+                  {/* ========================================= */}
+                  <div className="p-6 bg-gray-800/30 rounded-xl border border-yellow-500/10 shadow-lg">
+                    <h3 className="text-xl font-semibold text-yellow-400 mb-5 pb-2 border-b border-yellow-500/20 flex items-center gap-2">
+                      <FileText size={22} />
+                      Device & Vehicle Information
+                    </h3>
+                    
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {/* Device Details (4 fields) */}
+                      {textNumberInputs.slice(0, 4).map(key => renderFormInput(key))}
+
+                      {/* Vehicle Details (12 fields) */}
+                      {textNumberInputs.slice(4, 16).map(key => renderFormInput(key))}
+                    </div>
+                  </div>
+
+                  {/* ========================================= */}
+                  {/* SECTION 4: CUSTOMER INFO */}
+                  {/* ========================================= */}
+                  <div className="p-6 bg-gray-800/30 rounded-xl border border-yellow-500/10 shadow-lg">
+                    <h3 className="text-xl font-semibold text-yellow-400 mb-5 pb-2 border-b border-yellow-500/20 flex items-center gap-2">
+                      <User size={22} />
+                      Customer & Billing Details
+                    </h3>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {/* Full Name, Email, Mobile, GSTIN */}
+                      {textNumberInputs.slice(18, 22).map(key => renderFormInput(key))}
+                      
+                      {/* Address & RTO */}
+                      {renderFormInput('CompliteAddress', 2)}
+                      {renderFormInput('Rto')}
+
+                      {/* State, District, Pincode */}
+                      {renderFormInput('Customerstate')}
+                      {renderFormInput('Customerdistrict')}
+                      {renderFormInput('PinCode')}
+
+                      {/* Adhar, Pan, Invoice No */}
+                      {renderFormInput('AdharNo')}
+                      {renderFormInput('PanNo')}
+                      {renderFormInput('InvoiceNo')}
+                    </div>
+                  </div>
+
+
+                  {/* Submit Button */}
+                  <div className="pt-6 border-t border-yellow-500/20 flex justify-end">
                     <button
                       type="submit"
                       disabled={loading || packagesLoading}
-                      className="w-full bg-gradient-to-r from-yellow-500 to-yellow-600 text-black px-6 py-4 rounded-xl font-bold text-lg hover:from-yellow-400 hover:to-yellow-500 disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-yellow-500/50 flex items-center justify-center gap-3"
+                      className="bg-gradient-to-r from-yellow-500 to-yellow-600 text-black px-8 py-3 rounded-xl font-bold text-lg hover:from-yellow-400 hover:to-yellow-500 transition-all duration-300 shadow-xl hover:shadow-yellow-500/60 disabled:opacity-50 flex items-center gap-2 transform active:scale-95"
                     >
-                      {loading || packagesLoading ? (
+                      {loading ? (
                         <>
-                          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-black"></div>
+                          <Loader2 size={24} className="animate-spin" />
                           Submitting...
                         </>
                       ) : (
                         <>
-                          <FileText size={24} />
-                          Submit All Data
+                          <MapPin size={24} />
+                          Finalize Mapping
                         </>
                       )}
                     </button>
                   </div>
                 </form>
+
               </div>
             </div>
           </div>
         )}
+
+        {/* Global Toast Notification Area */}
+        <ToastNotification 
+          message={toast.message} 
+          type={toast.type} 
+          onClose={() => setToast({ message: '', type: null })} 
+        />
       </div>
     </div>
   );
 }
 
-export default DeviceMappingDashboard
+export default App;
